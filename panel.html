@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Simulador exploratorio de riesgo del departamento San Rafael (Mendoza) por distrito, sección y radio censal, con datos catastrales públicos.">
+<meta name="description" content="Simulador exploratorio de riesgo del departamento San Rafael (Mendoza), con sus 82.303 parcelas. Fuentes: IDE-CAM (Colegio de Agrimensura, no oficial), IDE Mendoza (oficial), INDEC Censo 2022, programa de Lucha Antigranizo (2017, por prensa) y Contingencias Climáticas (por prensa, consultada y no usada en el cálculo). Consulta: 10/12/2026.">
 <title>Panel San Rafael · visor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232B0A36'/%3E%3Cpath d='M6 24V14h5v10zM13.500 24V8h5v16zM21 24v-7h5v7z' fill='%23E69500'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/maplibre-gl.css">
@@ -15,7 +15,7 @@
 <header id="cabecera">
   <div class="titulos">
     <h1>Panel San Rafael: del barrio al departamento</h1>
-    <p>82.303 parcelas agregadas por distrito, sección y radio censal</p>
+    <p>82.303 parcelas: agregadas de lejos, una por una al acercarte</p>
   </div>
   <button id="b-menu" class="solo-movil" aria-label="Menú">☰ Menú</button>
   <nav>
@@ -29,6 +29,7 @@
     <button id="b-desc">Descargas</button>
   </nav>
 </header>
+<p id="fuentes"><b>Fuentes, consultadas el 10/12/2026.</b> <span class="ofi si">Oficiales</span> IDE Mendoza · INDEC, Censo 2022. <span class="ofi no">No oficiales</span> IDE-CAM (Colegio de Agrimensura) · granizo: Lucha Antigranizo, 2017, y Contingencias Climáticas, 2026, las dos por prensa; la segunda no entra en el cálculo. <button id="f-meta">Todos los metadatos</button></p>
 <main>
   <aside id="panel">
     <button class="solo-movil cerrar-panel" id="c-izq" aria-label="Cerrar">×</button>
@@ -55,6 +56,8 @@
 <div id="aviso-carga" class="aviso-carga" hidden></div>
 <div id="modal" class="modal" hidden><div class="caja"><button class="cerrar" id="m-cerrar" title="Cerrar">×</button><div id="m-contenido"></div></div></div>
 <script src="js/maplibre-gl.js"></script>
+<script src="js/pmtiles.js"></script>
+<script src="js/nomenclatura_dep.js"></script>
 <script src="js/panel_textos.js"></script>
 <script src="js/panel.js"></script>
 </body>

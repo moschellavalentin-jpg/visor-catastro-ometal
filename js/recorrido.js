@@ -19,7 +19,7 @@ window.addEventListener('visor:listo', ({ detail: V }) => {
     { p: 2, t: 'Qué falta para un riesgo multifinalitario', tema: 'vuln',
       x: 'Riesgo = amenaza × exposición × vulnerabilidad − capacidad. Buena parte de los datos ya se publica. Faltan los decisivos por parcela: tipo constructivo, año y granizo. En el simulador están en gris.' },
     { p: 2, t: 'La propuesta', tema: 'ide',
-      x: 'Que lo publicado vuelva al registro, con metadatos y por la misma nomenclatura. Así, el catastro que hoy se usa para tributar también serviría para Defensa Civil, la producción, la obra pública y el ordenamiento. No reemplaza a ningún organismo: los articula.' },
+      x: 'La IDE y el padrón salen de la misma fuente: uno no controla al otro. Las diferencias las encuentra un relevamiento independiente, como el que halló las naves de 0101-2. La propuesta es integrar lo publicado al registro, con metadatos y por la misma nomenclatura. Así, el catastro que hoy se usa para tributar también serviría para Defensa Civil, la producción, la obra pública y el ordenamiento. No reemplaza a ningún organismo: los articula.' },
   ];
   const TOCADAS = ['cubiertas_ide', 'riego_dgi', 'limite_urbano'];
   let k = -1;

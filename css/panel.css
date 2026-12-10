@@ -47,3 +47,10 @@ table.rank td.n { text-align: right; font-variant-numeric: tabular-nums; }
   #sello { font-size: 12px; right: auto; left: 8px; }
 }
 .maplibregl-ctrl-bottom-left { bottom: 46px; }
+#fuentes { margin: 0; padding: 4px 16px; background: var(--lila); border-bottom: 1px solid var(--borde); font-size: 12px; line-height: 1.5; color: #333; }
+#fuentes button { border: 0; background: none; color: var(--morado); text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0; }
+.par .dato-f { color: #1F1F1E; }
+#leyenda h4 { margin: 10px 0 2px; font-size: 12.5px; }
+#acercar { border: 1px solid var(--morado); color: var(--morado); background: #fff; border-radius: 4px; padding: 5px 9px; font-size: 12.5px; cursor: pointer; margin: 6px 0; }
+.tesis { border-left: 4px solid var(--morado); background: var(--lila); padding: 8px 12px; line-height: 1.45; }
+@media (max-width: 760px) { #fuentes { font-size: 10.5px; padding: 3px 10px; line-height: 1.4; } #fuentes button { font-size: 10.5px; } #fuentes .ofi { font-size: 9.5px; padding: 0 4px; } }

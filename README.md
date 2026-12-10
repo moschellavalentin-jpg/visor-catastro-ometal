@@ -16,11 +16,13 @@ Visor web de 138 parcelas del B° Ometal Los Sauces y loteos vecinos (San Rafael
 
 ## Panel San Rafael
 
-`panel.html` lleva la idea a todo el departamento: 82.303 parcelas agregadas por distrito, sección y radio censal, con un simulador exploratorio de riesgo, ranking de zonas críticas, filtros, 3D, análisis de equidad y metadatos. Los pesos son una elección y el resultado es un orden relativo. Las amenazas sin dato público aparecen en gris.
+`panel.html` lleva la idea a todo el departamento: 82.303 parcelas, agregadas por distrito, sección y radio censal, con un simulador exploratorio de riesgo, ranking de zonas críticas, filtros, 3D, análisis de equidad y metadatos. Los pesos son una elección y el resultado es un orden relativo. Las amenazas sin dato público aparecen en gris.
+
+Desde el zoom 13 se ve cada parcela (`datos/panel/parcelas.pmtiles`, generado con GDAL), con su nomenclatura decodificada, la zona, si está edificada o sin registrar, la clase de valor y los objetos territoriales que la afectan. El riesgo es el de su radio censal: no se calcula por parcela.
 
 ## Datos
 
-Parcelario y padrón de ATM; capas de la IDE Mendoza, consultadas el 10/12/2026; OpenStreetMap (ODbL); INDEC; Copernicus DEM. La fuente, la fecha y el sistema de referencia de cada capa están en «Cómo se hizo».
+Consultados el 10/12/2026. **Oficiales:** IDE Mendoza, INDEC (Censo 2022) e IGN. **No oficiales:** parcelario y padrón de ATM por IDE-CAM (Colegio de Agrimensura), OpenStreetMap (ODbL), ERA5, Copernicus DEM y dos notas de prensa sobre granizo (Lucha Antigranizo, 2017, y Contingencias Climáticas, 2026; la segunda no entra en el cálculo). La fuente, la fecha y el sistema de referencia de cada capa están en «Cómo se hizo» y, para el panel, en «Metadatos».
 
 No se publican titulares, matrícula, folio, asiento, padrones, número de puerta ni montos de avalúo. Tampoco fotos de Street View ni copias de imágenes satelitales.
 
@@ -28,4 +30,4 @@ No se publican titulares, matrícula, folio, asiento, padrones, número de puert
 
 Descargar el repositorio y abrir `ABRIR_VISOR.bat` (Windows). Las imágenes de fondo necesitan internet; las parcelas y las fichas, no.
 
-Trabajo académico: no es cartografía oficial ni reemplaza al certificado catastral. Usa MapLibre GL JS (BSD de 3 cláusulas) y Open Sans (Apache 2.0). Luca Valentín Moschella.
+Trabajo académico: no es cartografía oficial ni reemplaza al certificado catastral. Usa MapLibre GL JS y PMTiles (BSD de 3 cláusulas) y Open Sans (Apache 2.0). Luca Valentín Moschella.
