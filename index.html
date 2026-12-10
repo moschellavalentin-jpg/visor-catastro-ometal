@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Visor catastral del B° Ometal Los Sauces (San Rafael, Mendoza): 138 parcelas, nomenclatura, registro frente a realidad, riesgo y objetos territoriales legales.">
+<title>Catastro Ometal · visor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232B0A36'/%3E%3Cpath d='M6 10 20 5 26 20 12 26zM13 7.500 19 23M9 18 23 12.500' fill='none' stroke='%23F3D9F7' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/maplibre-gl.css">
+<link rel="stylesheet" href="css/visor.css">
+<link rel="stylesheet" href="css/catastro.css">
+</head>
+<body>
+<header id="cabecera">
+  <div class="titulos">
+    <h1>Catastro Ometal: la parcela como nodo</h1>
+    <p>B° Ometal Los Sauces y loteos vecinos, San Rafael, Mendoza · 138 parcelas</p>
+  </div>
+  <button id="b-menu" class="solo-movil" aria-label="Menú">☰ Menú</button>
+  <nav>
+    <a href="panel.html" class="b-enlace" title="El simulador de todo el departamento">Panel San Rafael</a>
+    <button id="b-panel" class="activo" title="Mostrar u ocultar las capas">Capas</button>
+    <button id="b-recorrido" title="Parte 1 (tres preguntas) y Parte 2 (la propuesta)">Recorrido guiado</button>
+    <button id="b-tiempo" title="La misma zona en doce imágenes, de 2010 a hoy">2010–2026</button>
+    <button id="b-riesgo" title="Simulador: amenaza × exposición × vulnerabilidad − capacidad">Simulador</button>
+    <button id="b-agua" title="Canales, hijuelas, desagües y cuenca de aporte">Agua</button>
+    <button id="b-3d" title="Parcelas en altura según su avalúo">3D</button>
+    <form id="buscar" title="Buscar por nomenclatura, o por manzana y parcela (0100-10)">
+      <label for="nc">N.C.</label><input id="nc" type="text" placeholder="0100-10" autocomplete="off"><button type="submit">Ir</button>
+    </form>
+    <button id="b-nosesabe">Lo que no se sabe</button>
+    <button id="b-como" title="Cómo se armó y los metadatos de cada capa">Cómo se hizo</button>
+    <button id="b-descargas">Descargas</button>
+    <button id="b-informe">Informe</button>
+    <button id="b-acerca">Acerca de</button>
+  </nav>
+  <button id="b-ayuda" class="b-ayuda" title="Cómo usar el visor, con un glosario" aria-label="Ayuda: cómo usar el visor">?</button>
+</header>
+<main>
+  <aside id="panel">
+    <button id="panel-cerrar" class="solo-movil cerrar-panel" aria-label="Cerrar las capas">×</button>
+    <section><h2>Tema de las parcelas</h2><div id="temas"></div><div id="leyenda"></div></section>
+    <section><h2>Consultas</h2><div id="consultas"></div><div id="resultado" aria-live="polite"></div></section>
+    <section><h2>Capas</h2><div id="capas"></div></section>
+    <section><h2>Mapa base</h2><div id="bases"></div></section>
+  </aside>
+  <div id="zona-mapa">
+    <div id="mapa"></div>
+    <section id="recorrido" class="tarjeta" hidden></section>
+    <section id="riesgo" class="tarjeta" hidden></section>
+    <section id="agua" class="tarjeta" hidden></section>
+    <section id="tresd" class="tarjeta" hidden></section>
+    <section id="tiempo" hidden></section>
+    <div id="sello" hidden>SIMULACIÓN</div>
+  </div>
+  <aside id="ficha" hidden aria-label="Ficha de la parcela"></aside>
+</main>
+<footer id="pie">Trabajo académico: no es cartografía oficial ni reemplaza al certificado catastral. Luca Valentín Moschella · Catastro Territorial · UMaza · diciembre de 2026</footer>
+
+<div id="aviso-carga" class="aviso-carga" hidden></div>
+<div id="modal" class="modal" hidden><div class="caja"><button class="cerrar" id="m-cerrar" title="Cerrar">×</button><div id="m-contenido"></div></div></div>
+
+<script src="js/maplibre-gl.js"></script>
+<script src="js/textos.js"></script>
+<script src="js/nomenclatura.js"></script>
+<script src="js/ficha.js"></script>
+<script src="js/visor.js"></script>
+<script src="js/recorrido.js"></script>
+<script src="js/tiempo.js"></script>
+<script src="js/riesgo.js"></script>
+<script src="js/agua3d.js"></script>
+</body>
+</html>

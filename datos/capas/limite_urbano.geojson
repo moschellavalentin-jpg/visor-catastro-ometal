@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "limite_urbano",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-07,
+"features": [
+{ "type": "Feature", "properties": { "tramo": "Av. Deán Funes", "norma": "Ordenanza 12.998, art. 4", "geometria": "eje de calle de OpenStreetMap" }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3747091, -34.6226851 ], [ -68.3746173, -34.6226125 ], [ -68.3741995, -34.6222769 ], [ -68.3728401, -34.6211851 ], [ -68.372819, -34.6211682 ], [ -68.3727652, -34.6211251 ], [ -68.3711586, -34.6198374 ], [ -68.3710802, -34.6197754 ], [ -68.3703199, -34.6191834 ], [ -68.3698521, -34.6187999 ], [ -68.3697856, -34.6187483 ], [ -68.3689889, -34.6181245 ] ] } },
+{ "type": "Feature", "properties": { "tramo": "Av. Los Sauces", "norma": "Ordenanza 12.998, art. 4", "geometria": "eje de calle de OpenStreetMap" }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3747048, -34.622582 ], [ -68.3746173, -34.6226125 ], [ -68.371925, -34.6235081 ], [ -68.3710496, -34.6238007 ], [ -68.3708189, -34.6238776 ], [ -68.3704497, -34.6240005 ], [ -68.3701495, -34.624102 ], [ -68.3694984, -34.6243274 ], [ -68.368568, -34.6246383 ], [ -68.3673971, -34.6250285 ] ] } }
+]
+}

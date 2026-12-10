@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Simulador exploratorio de riesgo del departamento San Rafael (Mendoza) por distrito, sección y radio censal, con datos catastrales públicos.">
+<title>Panel San Rafael · visor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232B0A36'/%3E%3Cpath d='M6 24V14h5v10zM13.500 24V8h5v16zM21 24v-7h5v7z' fill='%23E69500'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/maplibre-gl.css">
+<link rel="stylesheet" href="css/visor.css">
+<link rel="stylesheet" href="css/catastro.css">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<header id="cabecera">
+  <div class="titulos">
+    <h1>Panel San Rafael: del barrio al departamento</h1>
+    <p>82.303 parcelas agregadas por distrito, sección y radio censal</p>
+  </div>
+  <button id="b-menu" class="solo-movil" aria-label="Menú">☰ Menú</button>
+  <nav>
+    <a href="index.html" class="b-enlace" title="Volver al visor de las 138 parcelas">Zona de estudio</a>
+    <button id="b-izq" class="activo">Mapa y filtros</button>
+    <button id="b-der" class="activo">Simulador</button>
+    <button id="b-equidad">Equidad</button>
+    <button id="b-como">Cómo se calcula</button>
+    <button id="b-meta">Metadatos</button>
+    <button id="b-limites">Limitaciones</button>
+    <button id="b-desc">Descargas</button>
+  </nav>
+</header>
+<main>
+  <aside id="panel">
+    <button class="solo-movil cerrar-panel" id="c-izq" aria-label="Cerrar">×</button>
+    <section><h2>Unidad</h2><div id="nivel" class="pest"></div><p id="nivel-nota" class="nota"></p></section>
+    <section><h2>Qué muestra el mapa</h2><div id="vista"></div><div id="leyenda"></div></section>
+    <section><h2>Filtros</h2><div id="filtros"></div></section>
+    <section><h2>3D</h2><div id="tresd"></div></section>
+    <section><h2>Capas</h2><div id="capas"></div></section>
+  </aside>
+  <div id="zona-mapa">
+    <div id="mapa"></div>
+    <div id="sello">SIMULACIÓN EXPLORATORIA</div>
+    <div id="vacio" hidden></div>
+  </div>
+  <aside id="derecha">
+    <button class="solo-movil cerrar-panel" id="c-der" aria-label="Cerrar">×</button>
+    <div id="solapas" class="pest"><button data-s="sim" class="activo">Simulador</button><button data-s="rank">Ranking</button><button data-s="ficha">Ficha</button></div>
+    <section id="s-sim"></section>
+    <section id="s-rank" hidden></section>
+    <section id="s-ficha" hidden></section>
+  </aside>
+</main>
+<footer id="pie">Trabajo académico, no oficial. Los pesos son una elección y el resultado es un orden relativo. Luca Valentín Moschella · Catastro Territorial · UMaza · diciembre de 2026</footer>
+<div id="aviso-carga" class="aviso-carga" hidden></div>
+<div id="modal" class="modal" hidden><div class="caja"><button class="cerrar" id="m-cerrar" title="Cerrar">×</button><div id="m-contenido"></div></div></div>
+<script src="js/maplibre-gl.js"></script>
+<script src="js/panel_textos.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>

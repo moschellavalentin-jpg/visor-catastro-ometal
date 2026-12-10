@@ -1,0 +1,22 @@
+{
+"type": "FeatureCollection",
+"name": "canales_osm",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-07,
+"features": [
+{ "type": "Feature", "properties": { "waterway": "canal", "name": null, "osm_id": "764858079", "long_m": 262.7 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3708603, -34.6197919 ], [ -68.3688104, -34.6181383 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "canal", "name": null, "osm_id": "764858080", "long_m": 12.7 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3709597, -34.619872 ], [ -68.3708603, -34.6197919 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "canal", "name": null, "osm_id": "764858081", "long_m": 438.7 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3743832, -34.6226338 ], [ -68.3709597, -34.619872 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "canal", "name": null, "osm_id": "764858082", "long_m": 12.7 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3744826, -34.6227139 ], [ -68.3743832, -34.6226338 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "canal", "name": null, "osm_id": "764858083", "long_m": 113.4 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3753679, -34.6234281 ], [ -68.3744826, -34.6227139 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422080", "long_m": 21.1 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.370063, -34.6187807 ], [ -68.369901, -34.6186457 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422081", "long_m": 44.5 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3704047, -34.6190655 ], [ -68.370063, -34.6187807 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422082", "long_m": 15.5 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3705299, -34.6191589 ], [ -68.3704047, -34.6190655 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422083", "long_m": 86.9 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3712236, -34.6196931 ], [ -68.3705299, -34.6191589 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422084", "long_m": 21.3 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3713934, -34.6198239 ], [ -68.3712236, -34.6196931 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422085", "long_m": 188.4 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3728795, -34.6209959 ], [ -68.3713934, -34.6198239 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422086", "long_m": 39.7 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3731931, -34.6212432 ], [ -68.3728795, -34.6209959 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422087", "long_m": 189.5 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.3746496, -34.622455 ], [ -68.3731931, -34.6212432 ] ] } },
+{ "type": "Feature", "properties": { "waterway": "drain", "name": null, "osm_id": "1253422096", "long_m": 85.1 }, "geometry": { "type": "LineString", "coordinates": [ [ -68.369901, -34.6186457 ], [ -68.3693522, -34.6181883 ], [ -68.3692441, -34.6181046 ] ] } }
+]
+}
