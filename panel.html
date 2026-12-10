@@ -15,7 +15,7 @@
 <header id="cabecera">
   <div class="titulos">
     <h1>Panel San Rafael: del barrio al departamento</h1>
-    <p>82.303 parcelas: agregadas de lejos, una por una al acercarte</p>
+    <p>82.303 parcelas, por distrito, sección, radio censal o una por una</p>
   </div>
   <button id="b-menu" class="solo-movil" aria-label="Menú">☰ Menú</button>
   <nav>
@@ -33,7 +33,7 @@
 <main>
   <aside id="panel">
     <button class="solo-movil cerrar-panel" id="c-izq" aria-label="Cerrar">×</button>
-    <section><h2>Unidad</h2><div id="nivel" class="pest"></div><p id="nivel-nota" class="nota"></p></section>
+    <section><h2>Unidad</h2><div id="nivel" class="pest"></div><p id="nivel-nota" class="nota"></p><button id="acercar">Acercar a las parcelas</button></section>
     <section><h2>Qué muestra el mapa</h2><div id="vista"></div><div id="leyenda"></div></section>
     <section><h2>Filtros</h2><div id="filtros"></div></section>
     <section><h2>3D</h2><div id="tresd"></div></section>
@@ -41,6 +41,7 @@
   </aside>
   <div id="zona-mapa">
     <div id="mapa"></div>
+    <div id="titulo-mapa" aria-live="polite"></div>
     <div id="sello">SIMULACIÓN EXPLORATORIA</div>
     <div id="vacio" hidden></div>
   </div>

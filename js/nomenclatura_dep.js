@@ -17,7 +17,7 @@
     const t = tipo(s), g = [], add = (txt, color, nombre, exp) => g.push({ txt, color, nombre, exp });
     const sub = () => add(s.slice(16, 20), C.sub, 'Subparcela', Number(s.slice(16, 20)) ? `${PROB} Unidad ${num(s.slice(16, 20))} de una propiedad horizontal.` : 'Cero: no identifica una unidad de propiedad horizontal.');
     const dv = () => add(s.slice(20), C.dv, 'Dígito verificador', 'Control: sirve para detectar un error de tipeo.');
-    add(s.slice(0, 2), C.dep, 'Departamento', 'San Rafael.');
+    add(s.slice(0, 2), C.dep, 'Departamento', s.slice(0, 2) === '17' ? 'San Rafael.' : 'El código es de otro departamento, aunque la capa la incluye en San Rafael.');
     if (t === 'cuip') {
       add(s.slice(2, 9), C.dis, 'Coordenada Este', `${miles(s.slice(2, 9))} m, en Gauss-Krüger, Faja 2.`);
       add(s.slice(9, 16), C.mz, 'Coordenada Norte', `${miles(s.slice(9, 16))} m.`);

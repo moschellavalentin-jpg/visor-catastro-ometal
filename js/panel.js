@@ -1,6 +1,6 @@
-/* Panel San Rafael: simulador exploratorio por distrito, sección y radio.
+/* Panel San Rafael: simulador exploratorio por distrito, sección, radio y parcela.
    El cálculo es el mismo que el de la preparación de datos (calc2.py, función riesgo): media ponderada de cada factor, producto, resta de la capacidad y normalización.
-   Parámetros: ?nivel=distrito|sec|radio · ?vista=riesgo|pnr|ivs|serv|valor|equidad|rob · ?esc=base|agro|urbano · ?tresd=1 · ?id= */
+   Parámetros: ?nivel=distrito|sec|radio|parcela · ?vista=riesgo|pnr|ivs|serv|valor|equidad|rob · ?esc=base|agro|urbano · ?tresd=1 · ?id= */
 'use strict';
 (async function () {
   const T = window.PT, el = (i) => document.getElementById(i), q = new URLSearchParams(location.search), movil = () => window.innerWidth <= 760;
@@ -37,14 +37,14 @@
   const PM = `${BASE}datos/panel/parcelas.pmtiles`, prot = new pmtiles.Protocol();
   prot.add(new pmtiles.PMTiles(new Fuente(PM)));
   maplibregl.addProtocol('pmtiles', prot.tile);
-  const ZP = 13;
+  const ZP = 6;   // primer zoom con parcelas; desde el 13 están todas
 
   const nf = (x, d = 0) => Number(x).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const sd = (x, s = '', d = 0) => (x == null ? 'sin dato' : nf(x, d) + s);
 
   // ---------------------------------------------------------------- estado
   const copia = (o) => JSON.parse(JSON.stringify(o));
-  const S = { nivel: ['distrito', 'sec', 'radio'].includes(q.get('nivel')) ? q.get('nivel') : 'radio', vista: q.get('vista') || 'riesgo', P: copia(J.esc[q.get('esc')] || J.esc.base), esc: J.esc[q.get('esc')] ? q.get('esc') : 'base', cl: new Set('UIRN'), oa: 'todo', alto: 'riesgo', tres: false, par: true, id: null, pid: null, R: {}, RR: {} };
+  const S = { nivel: ['distrito', 'sec', 'radio'].includes(q.get('nivel')) ? q.get('nivel') : 'radio', vista: q.get('vista') || 'riesgo', P: copia(J.esc[q.get('esc')] || J.esc.base), esc: J.esc[q.get('esc')] ? q.get('esc') : 'base', cl: new Set('UIRN'), oa: 'todo', alto: 'riesgo', tres: false, par: q.get('nivel') === 'parcela', id: null, pid: null, R: {}, RR: {} };
   const U = () => J.niv[S.nivel];
   const IDX = Object.fromEntries(Object.entries(J.niv).map(([k, l]) => [k, new Map(l.map((u) => [u.id, u]))]));
   const pasa = (u) => S.cl.has(u.cl || 'R') && (S.oa === 'todo' || (S.oa === 'si') === u.oa);
@@ -116,10 +116,11 @@
   Object.keys(CTX).forEach((k) => { src['x-' + k] = { type: 'geojson', data: CTX[k] }; });
   src.parcelas = { type: 'vector', url: `pmtiles://${PM}`, attribution: 'Parcelas: ATM, por IDE-CAM' };
   const no = { visibility: 'none' };
+  const GROSOR = { distrito: [7, 2, 10, 3.5, 14, 5], sec: [9, 0.6, 11, 1.6, 14, 4], radio: [8, 0.5, 10, 1, 12, 2.4, 14, 4] };
   const capas = [{ id: 'fondo', type: 'background', paint: { 'background-color': '#F3F1EC' } }, { id: 'b-argenmap', type: 'raster', source: 'argenmap', paint: { 'raster-opacity': 0.75 } }, { id: 'b-esri', type: 'raster', source: 'esri', layout: no }];
-  Object.keys(GEO).forEach((k) => capas.push({ id: 'r-' + k, type: 'fill', source: 'n-' + k, layout: no, paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['get', 'o'] } }, { id: 'l-' + k, type: 'line', source: 'n-' + k, layout: no, paint: { 'line-color': '#4A3A50', 'line-width': k === 'distrito' ? 1.4 : 0.6 } }));
+  Object.keys(GEO).forEach((k) => capas.push({ id: 'r-' + k, type: 'fill', source: 'n-' + k, layout: no, paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['get', 'o'] } }, { id: 'l-' + k, type: 'line', source: 'n-' + k, layout: no, paint: { 'line-color': '#2B0A36', 'line-width': ['interpolate', ['linear'], ['zoom'], ...GROSOR[k]] } }));
   const PS = { source: 'parcelas', 'source-layer': 'parcelas', minzoom: ZP };
-  capas.push({ id: 'p-relleno', type: 'fill', ...PS, paint: { 'fill-color': SIN, 'fill-opacity': 0.72 } }, { id: 'p-borde', type: 'line', ...PS, paint: { 'line-color': '#3A2E40', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.15, 16, 0.8, 19, 1.6] } }, { id: 'p-sel', type: 'line', ...PS, filter: ['==', ['get', 'n'], ''], paint: { 'line-color': '#00B8D4', 'line-width': 4 } },
+  capas.push({ id: 'p-relleno', type: 'fill', ...PS, paint: { 'fill-color': SIN, 'fill-opacity': 0.72 } }, { id: 'p-borde', type: 'line', ...PS, paint: { 'line-color': '#3A2E40', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.12, 13, 0.15, 16, 0.8, 19, 1.6], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 11, 0.4, 12, 0.22, 13, 0.5, 14.5, 1] } }, { id: 'p-distrito', type: 'line', source: 'n-distrito', layout: no, paint: { 'line-color': '#1F1F1E', 'line-width': 1 } }, { id: 'p-sel', type: 'line', ...PS, filter: ['==', ['get', 'n'], ''], paint: { 'line-color': '#00B8D4', 'line-width': 4 } },
     { id: 'x-zona_sismica', type: 'line', source: 'x-zona_sismica', layout: no, paint: { 'line-color': '#000', 'line-width': 2.5, 'line-dasharray': [3, 2] } }, { id: 'x-zs-t', type: 'symbol', source: 'x-zona_sismica', layout: { ...no, 'text-field': ['concat', 'Zona sísmica ', ['get', 'zona']], 'text-font': ['Open Sans Bold'], 'text-size': 14 }, paint: { 'text-color': '#000', 'text-halo-color': '#fff', 'text-halo-width': 2 } },
     { id: 'x-cauces', type: 'line', source: 'x-cauces', layout: no, paint: { 'line-color': '#1E88E5', 'line-width': 1.3 } }, { id: 'x-alta_tension', type: 'line', source: 'x-alta_tension', layout: no, paint: { 'line-color': '#C62828', 'line-width': 2, 'line-dasharray': [2, 1] } },
     { id: 'x-incendios', type: 'circle', source: 'x-incendios', layout: no, paint: { 'circle-radius': 3, 'circle-color': '#E65100', 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.7 } },
@@ -147,8 +148,9 @@
     });
     mapa.getSource('n-' + S.nivel).setData(GEO[S.nivel]);
     parcelas(V);
-    const pv = S.par && !S.tres;
-    Object.keys(GEO).forEach((k) => { const a = k === S.nivel; mapa.setPaintProperty('r-' + k, 'fill-opacity', pv ? ['step', ['zoom'], ['get', 'o'], ZP, 0] : ['get', 'o']); mapa.setPaintProperty('l-' + k, 'line-width', pv ? ['step', ['zoom'], k === 'distrito' ? 1.4 : 0.6, ZP, 2.2] : k === 'distrito' ? 1.4 : 0.6); ver('r-' + k, a && !S.tres); ver('l-' + k, a); ver('e-' + k, a && S.tres); });
+    // una sola unidad a la vez: con «Parcela» no se dibujan los agregados, y al revés
+    Object.keys(GEO).forEach((k) => { const a = k === S.nivel && !S.par; ver('r-' + k, a && !S.tres); ver('l-' + k, a); ver('e-' + k, a && S.tres); });
+    el('titulo-mapa').innerHTML = `<b>Unidad: ${NV[S.par ? 'parcela' : S.nivel][2]}</b><span>${V.t}${S.vista === 'riesgo' ? `, ${pesos()}` : ''}${S.par && !['pnr', 'valor', 'zonif'].includes(S.vista) ? '<i> · color de su radio censal</i>' : ''}</span>`;
     const nada = !alguno(S.P.H);
     el('vacio').hidden = !(nada && S.vista === 'riesgo');
     if (nada) el('vacio').innerHTML = '<b>No hay ninguna amenaza encendida.</b> Sin amenaza no hay riesgo que calcular. Prendé al menos una en el simulador.';
@@ -159,8 +161,8 @@
   // color de cada parcela según la vista: propio (sin registrar, valor, zonificación) o el de su radio censal
   const XC = { 1: '#D32F2F', 0: '#E6E0EA', 2: SIN };
   function parcelas(V) {
-    const si = S.par && !S.tres;
-    ['p-relleno', 'p-borde', 'p-sel'].forEach((l) => ver(l, si));
+    ['p-relleno', 'p-borde', 'p-distrito', 'p-sel'].forEach((l) => ver(l, S.par));
+    if (!S.par) return;
     S.RR = S.nivel === 'radio' ? S.R : calcular(J.niv.radio, S.P);
     let e;
     if (S.vista === 'pnr') e = ['match', ['get', 'x'], 1, XC[1], 2, XC[2], XC[0]];
@@ -178,12 +180,20 @@
     if (S.oa !== 'todo') f.push([S.oa === 'si' ? '>=' : '<', ['get', 'o'], 256]);
     ['p-relleno', 'p-borde'].forEach((l) => mapa.setFilter(l, f));
   }
+  // qué parcelas se ven a esta escala
+  const tesela = () => Math.floor(mapa.getZoom());
+  function escala() {
+    const z = tesela(), x = (COD.esc || {})[z];
+    if (z < ZP) return 'Acercate un poco: a esta escala no se dibujan parcelas.';
+    if (!x) return 'Se ven todas las parcelas.';
+    return `A esta escala se ven las de ${x[0] >= 1 ? `${nf(x[0], x[0] % 1 ? 1 : 0)} ha` : `${nf(x[0] * 10000)} m²`} o más: ${nf(x[1])} de 82.303, el ${nf(Math.min(x[2], 99.9), 1)} % de la superficie parcelada${S.vista === 'pnr' ? `, con ${nf(x[3])} de las 378 sin registrar` : ''}. Acercate para ver el resto.`;
+  }
   function leyenda(V, c, l) {
     const f = l.filter(pasa);
-    if (S.par && !S.tres && mapa.getZoom() >= ZP) {
+    if (S.par) {
       const P = S.vista === 'pnr' ? [[XC[1], 'Sin registrar, a verificar'], [XC[0], 'Registrada o sin construcción publicada'], [XC[2], 'No se sabe: la IDE cubre poco el radio']] : S.vista === 'valor' ? VI.map((x, i) => [x, T.valorP[i + 1]]) : S.vista === 'zonif' ? Object.entries(ZC).map(([k, x]) => [x, T.clases[k]]) : V.cat ? Object.values(EQ) : V.col.map((x, i) => [x, V.et[i]]);
       const N = { pnr: 'Cubierta en la IDE, sin mejoras y sin superficie cubierta en el padrón. Es un indicio: falta verificarlo en el lugar.', valor: 'Avalúo total por m² de cada parcela, en clases. No se publica el monto.', zonif: 'Clasificación del territorio de la IDE Mendoza.' }[S.vista] || 'Cada parcela lleva el color de su radio censal: no es un valor propio.';
-      el('leyenda').innerHTML = '<b>Parcelas</b>' + P.map(([a, t]) => `<div class="fila"><span class="c" style="background:${a}"></span><span>${t}</span></div>`).join('') + (['pnr', 'zonif'].includes(S.vista) ? '' : `<div class="fila"><span class="c" style="background:${SIN}"></span><span>Sin dato</span></div>`) + `<p>${N}</p>`;
+      el('leyenda').innerHTML = P.map(([a, t]) => `<div class="fila"><span class="c" style="background:${a}"></span><span>${t}</span></div>`).join('') + (['pnr', 'zonif'].includes(S.vista) ? '' : `<div class="fila"><span class="c" style="background:${SIN}"></span><span>Sin dato</span></div>`) + `<p>${N}</p><p><b>${escala()}</b></p>${tesela() < 13 ? '<p>En blanco: sin parcela publicada, o más chica que eso. La capa de IDE-CAM cubre cerca de la mitad del departamento.</p>' : ''}`;
       return;
     }
     if (V.zon) { el('leyenda').innerHTML = Object.entries(ZC).map(([k, x]) => `<div class="fila"><span class="c" style="background:${x}"></span><span>${T.clases[k]}</span><span class="n">${f.filter((u) => u.cl === k).length}</span></div>`).join('') + `<p>${V.nota}</p>`; return; }
@@ -199,7 +209,7 @@
     const l = U().filter((u) => pasa(u) && S.R[u.id] != null).sort((a, b) => S.R[b.id] - S.R[a.id]);
     S.orden = l.map((u) => u.id);
     const n = { distrito: 18, sec: 15, radio: 20 }[S.nivel];
-    el('s-rank').innerHTML = `<h2>Zonas críticas ${pesos()}</h2><p class="nota">${l.length} unidades con los filtros actuales. Tocá una para verla en el mapa.</p>` + (l.length ? `<table class="rank"><tr><th></th><th>Unidad</th><th>Índice</th><th title="Porcentaje de 1.000 simulaciones en que queda entre el 20 % más alto">Robustez</th></tr>` +
+    el('s-rank').innerHTML = `<h2>Zonas críticas ${pesos()}</h2><p class="nota">${S.par ? 'Las parcelas no tienen un riesgo propio: acá se ordenan sus radios censales. ' : ''}${l.length} unidades con los filtros actuales. Tocá una para verla en el mapa.</p>` + (l.length ? `<table class="rank"><tr><th></th><th>Unidad</th><th>Índice</th><th title="Porcentaje de 1.000 simulaciones en que queda entre el 20 % más alto">Robustez</th></tr>` +
       l.slice(0, n).map((u, i) => `<tr data-id="${u.id}"><td class="n">${i + 1}</td><td><b>${u.nom}${marca(u)}</b>${S.nivel === 'distrito' ? '' : `<br><span class="nota">${u.dis} · ${T.clases[u.cl] || ''}</span>`}<div class="barra"><i style="width:${S.R[u.id]}%"></i></div></td><td class="n">${nf(S.R[u.id])}</td><td class="n">${nf(u.rob)} %</td></tr>`).join('') + '</table><p class="nota">† Sin dato de construcciones no registradas: la vulnerabilidad usa solo el censo.</p>' : '<p>No hay unidades para ordenar. Revisá las amenazas y los filtros.</p>');
   }
 
@@ -233,7 +243,7 @@
   function ficha() {
     if (S.pid) { fichaParcela(S.pid); return; }
     const u = IDX[S.nivel].get(S.id);
-    if (!u) { el('s-ficha').innerHTML = '<p>Tocá una zona del mapa o del ranking. Si te acercás, tocá una parcela.</p>'; return; }
+    if (!u) { el('s-ficha').innerHTML = `<p>${S.par ? 'Tocá una parcela del mapa.' : 'Tocá una zona del mapa o del ranking. Para ver parcelas, elegí la unidad «Parcela».'}</p>`; return; }
     const tb = (f) => `<table>${f.filter(Boolean).map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`, k = u.crudo, pu = S.orden.indexOf(u.id);
     el('s-ficha').innerHTML = `<h2>${u.nom}</h2><p class="nota">${S.nivel === 'distrito' ? '' : u.dis + ' · '}predomina ${(T.clases[u.cl] || 'sin clase').toLowerCase()} · ${u.oa ? 'oasis' : 'zona no irrigada'}</p>` +
       (u.q.length ? u.q.map((x) => `<p class="alerta-ficha">${EQ[x][1]}</p>`).join('') : '') +
@@ -280,47 +290,52 @@
   });
 
   // ---------------------------------------------------------------- controles de la izquierda
-  const NV = { distrito: ['Distrito', '18 distritos.'], sec: ['Sección', '63 secciones urbanas. La nomenclatura rural posicional no tiene sección.'], radio: ['Radio', '286 radios censales con parcelas.'] };
+  const NV = { distrito: ['Distrito', '18 distritos.', 'Distrito'], sec: ['Sección', '63 secciones urbanas. La nomenclatura rural posicional no tiene sección.', 'Sección catastral'], radio: ['Radio', '286 radios censales con parcelas.', 'Radio censal'], parcela: ['Parcela', '82.303 parcelas. De lejos se ven las rurales grandes; las urbanas aparecen al acercarte. La línea fina es el límite de distrito.', 'Parcela'] };
   function nivel(k, quieto) {
-    S.nivel = k; S.id = null; S.pid = null;
+    S.par = k === 'parcela';
+    S.nivel = S.par ? 'radio' : k; S.id = null; S.pid = null;   // el riesgo de una parcela es el de su radio
+    if (S.par && S.tres) { S.tres = false; el('t-si').checked = false; mapa.easeTo({ pitch: 0, bearing: 0, duration: 0 }); }
+    el('tresd').classList.toggle('apagado', S.par);
+    ['t-si', 't-alto'].forEach((i) => { el(i).disabled = S.par; });
+    el('t-nota').hidden = !S.par;
     mapa.setFilter('p-sel', ['==', ['get', 'n'], '']);
     el('nivel').innerHTML = Object.entries(NV).map(([i, [t]]) => `<button data-n="${i}" class="${i === k ? 'activo' : ''}">${t}</button>`).join('');
     el('nivel-nota').textContent = NV[k][1];
     if (mapa.getLayer('sel')) mapa.setFilter('sel', ['==', ['get', 'id'], '']);
     pintar(); ficha();
-    if (!quieto) mapa.fitBounds(k === 'distrito' ? caja(GEO.distrito.features) : OASIS, { padding: 20, duration: 900 });
+    if (!quieto && !(S.par && mapa.getZoom() >= 12)) mapa.fitBounds(k === 'distrito' || S.par ? caja(GEO.distrito.features) : OASIS, { padding: 20, duration: 900 });
   }
   el('nivel').addEventListener('click', (e) => { if (e.target.dataset.n) nivel(e.target.dataset.n); });
   function poner(v) { S.vista = v; const r = el('vista').querySelector(`[value="${v}"]`); if (r) r.checked = true; el('sello').hidden = !['riesgo', 'rob'].includes(v); }
   el('vista').innerHTML = Object.entries(VISTAS).map(([k, v]) => `<label><input type="radio" name="vista" value="${k}"> ${v.t}</label>`).join('');
   el('vista').addEventListener('change', (e) => { poner(e.target.value); pintar(); });
-  el('filtros').innerHTML = '<div class="fila">' + Object.entries(T.clases).map(([k, t]) => `<label><input type="checkbox" data-c="${k}" checked> ${t}</label>`).join('') + '</div><label>Riego: <select id="f-oa"><option value="todo">todo el departamento</option><option value="si">solo oasis</option><option value="no">solo no irrigado</option></select></label><p class="nota">Cada unidad se clasifica por lo que predomina en sus parcelas.</p>';
+  el('filtros').innerHTML = '<div class="fila">' + Object.entries(T.clases).map(([k, t]) => `<label><input type="checkbox" data-c="${k}" checked> ${t}</label>`).join('') + '</div><label>Riego: <select id="f-oa"><option value="todo">todo el departamento</option><option value="si">solo oasis</option><option value="no">solo no irrigado</option></select></label><p class="nota">Cada unidad se clasifica por lo que predomina en sus parcelas. Con «Parcela», se usa la clase de cada una.</p>';
   el('filtros').addEventListener('change', (e) => { const c = e.target.dataset.c; if (c) { if (e.target.checked) S.cl.add(c); else S.cl.delete(c); } else S.oa = e.target.value; pintar(); });
-  el('tresd').innerHTML = '<label><input type="checkbox" id="t-si"> Levantar las zonas</label><label>Altura según: <select id="t-alto"><option value="riesgo">riesgo simulado</option><option value="pnr">% no registradas</option></select></label>';
+  el('tresd').innerHTML = '<label><input type="checkbox" id="t-si"> Levantar las zonas</label><label>Altura según: <select id="t-alto"><option value="riesgo">riesgo simulado</option><option value="pnr">% no registradas</option></select></label><p class="nota" id="t-nota" hidden>El 3D es por distrito, sección o radio.</p>';
   function tres(si) { S.tres = si; el('t-si').checked = si; pintar(); if (si && S.nivel === 'distrito') mapa.fitBounds(caja(GEO.distrito.features), { pitch: 50, bearing: 15, padding: 10, duration: 1000 }); else mapa.easeTo(si ? { pitch: 55, bearing: 20, duration: 1000 } : { pitch: 0, bearing: 0, duration: 700 }); }
   el('tresd').addEventListener('change', (e) => { if (e.target.id === 't-si') tres(e.target.checked); else { S.alto = e.target.value; if (!S.tres) tres(true); else pintar(); } });
   const CAP = [['respuesta', 'Hospitales, clínicas y bomberos', '#00897B'], ['incendios', 'Incendios 2018-2024 (Defensa Civil)', '#E65100'], ['cauces', 'Cursos de agua', '#1E88E5'], ['alta_tension', 'Alta tensión', '#C62828'], ['zona_sismica', 'Zonas sísmicas', '#000'], ['esri', 'Fondo satelital', '#555']];
-  el('capas').innerHTML = '<label class="capa"><input type="checkbox" data-x="parcelas" checked><span class="linea" style="border-color:#3A2E40"></span><span class="nombre">Parcelas, al acercarte</span></label><button id="acercar">Acercar a las parcelas</button>' + CAP.map(([k, t, c]) => `<label class="capa"><input type="checkbox" data-x="${k}"><span class="linea" style="border-color:${c}"></span><span class="nombre">${t}</span></label>`).join('');
-  el('acercar').onclick = () => { if (S.tres) tres(false); if (!S.par) { S.par = true; el('capas').querySelector('[data-x=parcelas]').checked = true; pintar(); } const c = S.id ? caja([GEO[S.nivel].features.find((f) => f.properties.id === S.id)]).getCenter() : mapa.getZoom() > 10.5 ? mapa.getCenter() : [-68.3695, -34.6275]; if (movil()) lado('panel', false); mapa.flyTo({ center: c, zoom: Math.max(mapa.getZoom(), 15), duration: 1400 }); };
+  el('capas').innerHTML = CAP.map(([k, t, c]) => `<label class="capa"><input type="checkbox" data-x="${k}"><span class="linea" style="border-color:${c}"></span><span class="nombre">${t}</span></label>`).join('');
+  el('acercar').onclick = () => { const id = S.nivel === 'radio' ? S.id : null, c = S.id ? caja([GEO[S.nivel].features.find((f) => f.properties.id === S.id)]).getCenter() : mapa.getZoom() > 10.5 ? mapa.getCenter() : [-68.3695, -34.6275]; if (!S.par) { nivel('parcela', true); if (id) elegir(id, false); } if (movil()) lado('panel', false); mapa.flyTo({ center: c, zoom: Math.max(mapa.getZoom(), 15), duration: 1400 }); };
   el('capas').addEventListener('change', (e) => {
     const k = e.target.dataset.x, si = e.target.checked;
     if (k === 'esri') { ver('b-esri', si); ver('b-argenmap', !si); return; }
-    if (k === 'parcelas') { S.par = si; pintar(); return; }
     ver('x-' + k, si);
     if (k === 'zona_sismica') ver('x-zs-t', si);
   });
   mapa.on('click', (e) => {
     const r = mapa.getLayoutProperty('x-respuesta', 'visibility') !== 'none' && mapa.queryRenderedFeatures(e.point, { layers: ['x-respuesta'] })[0];
     if (r) { new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<div class="ficha"><h4>${r.properties.nombre}</h4><p class="fuente">IDE Mendoza</p></div>`).addTo(mapa); return; }
-    const x = S.par && !S.tres && mapa.getZoom() >= ZP && mapa.queryRenderedFeatures(e.point, { layers: ['p-relleno'] })[0];
+    const x = S.par && mapa.queryRenderedFeatures(e.point, { layers: ['p-relleno'] })[0];
     if (x) { if (movil()) { lado('derecha', true); mapa.easeTo({ center: e.lngLat, offset: [0, -0.32 * mapa.getContainer().clientHeight], duration: 500 }); } elegirParcela({ ...x.properties }); return; }
+    if (S.par) return;
     const f = mapa.queryRenderedFeatures(e.point, { layers: [(S.tres ? 'e-' : 'r-') + S.nivel] })[0];
     if (f) { if (movil()) lado('derecha', true); elegir(f.properties.id, false); }
   });
 
   el('s-ficha').addEventListener('click', (e) => { const t = e.target.closest('[data-g]'); if (t) el('s-ficha').querySelectorAll('[data-g]').forEach((y) => y.classList.toggle('activo', y.dataset.g === t.dataset.g)); });
-  let cerca = false;
-  mapa.on('zoom', () => { const c = mapa.getZoom() >= ZP; if (c !== cerca) { cerca = c; const V = VISTAS[S.vista]; leyenda(V, V.cat || V.zon ? null : cortes(V, U()), U()); } });
+  let za = null;
+  mapa.on('zoom', () => { const z = tesela(); if (S.par && z !== za) { za = z; const V = VISTAS[S.vista]; leyenda(V, V.cat || V.zon ? null : cortes(V, U()), U()); } });
 
   // ---------------------------------------------------------------- solapas, ventanas y menú
   function solapa(k) { el('solapas').querySelectorAll('button').forEach((b) => b.classList.toggle('activo', b.dataset.s === k)); ['sim', 'rank', 'ficha'].forEach((x) => { el('s-' + x).hidden = x !== k; }); el('derecha').scrollTop = 0; }
@@ -329,14 +344,14 @@
   const modal = el('modal'), nav = document.querySelector('#cabecera nav');
   const abrir = (h) => { nav.classList.remove('abierto'); el('m-contenido').innerHTML = h; modal.hidden = false; modal.querySelector('.caja').scrollTop = 0; };
   el('m-cerrar').onclick = () => { modal.hidden = true; };
-  modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; const b = e.target.closest('[data-ir]'); if (b) { modal.hidden = true; if (S.nivel !== 'radio') nivel('radio', true); poner('equidad'); pintar(); elegir(b.dataset.ir, true); } });
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; const b = e.target.closest('[data-ir]'); if (b) { modal.hidden = true; if (S.par || S.nivel !== 'radio') nivel('radio', true); poner('equidad'); pintar(); elegir(b.dataset.ir, true); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.hidden = true; });
   el('b-como').onclick = () => abrir(T.como);
   el('b-limites').onclick = () => abrir(T.limites);
   el('f-meta').onclick = () => el('b-meta').click();
   el('b-meta').onclick = () => abrir('<h2>Metadatos</h2><p>Todas las fuentes se consultaron el 10/12/2026. <span class="ofi si">oficial</span> la publica un organismo del Estado. <span class="ofi no">no oficial</span> la publica un colegio profesional, una comunidad, un medio o un modelo global.</p><div class="tabla"><table><tr><th>Dato</th><th>Fuente</th><th></th><th>Fecha</th><th>Qué le falta</th></tr>' +
     T.meta.map(([a, b, o, u, f, x]) => `<tr><td><b>${a}</b></td><td><a href="${u}" target="_blank" rel="noopener">${b}</a></td><td><span class="ofi ${o}">${o === 'si' ? 'oficial' : 'no oficial'}</span></td><td>${f}</td><td>${x}</td></tr>`).join('') + '</table></div>');
-  el('b-desc').onclick = () => abrir('<h2>Descargas</h2><p>Sin titulares, matrículas, folios, padrones, número de puerta ni montos de avalúo.</p><ul>' + [['parcelas.pmtiles', 'Las 82.303 parcelas, con atributos públicos (PMTiles, 20 MB)'], ['codigos.json', 'Códigos de distrito, zona y sub-área de las parcelas (JSON)'], ['panel.json', 'Indicadores y pesos de las 367 unidades (JSON)'], ['distrito.geojson', 'Distritos (GeoJSON)'], ['sec.geojson', 'Secciones (GeoJSON)'], ['radio.geojson', 'Radios (GeoJSON)'], ['incendios.geojson', 'Incendios 2018-2024, Defensa Civil (GeoJSON)']].map(([f, t]) => `<li><a href="datos/panel/${f}" download>${t}</a></li>`).join('') + '</ul><p>Los indicadores se unen a la geometría por el campo «id».</p>');
+  el('b-desc').onclick = () => abrir('<h2>Descargas</h2><p>Sin titulares, matrículas, folios, padrones, número de puerta ni montos de avalúo.</p><ul>' + [['parcelas.pmtiles', 'Las 82.303 parcelas, con atributos públicos (PMTiles, 24 MB)'], ['codigos.json', 'Códigos de distrito, zona y sub-área de las parcelas (JSON)'], ['panel.json', 'Indicadores y pesos de las 367 unidades (JSON)'], ['distrito.geojson', 'Distritos (GeoJSON)'], ['sec.geojson', 'Secciones (GeoJSON)'], ['radio.geojson', 'Radios (GeoJSON)'], ['incendios.geojson', 'Incendios 2018-2024, Defensa Civil (GeoJSON)']].map(([f, t]) => `<li><a href="datos/panel/${f}" download>${t}</a></li>`).join('') + '</ul><p>Los indicadores se unen a la geometría por el campo «id».</p>');
   el('b-equidad').onclick = () => {
     const R = J.niv.radio.filter((u) => u.ok), X = { des: 'Más vulnerabilidad social y más construcciones fuera del registro (al menos dos). Son los lugares donde actualizar también sirve para que el Estado los vea.', bv: 'La tierra está entre el tercio de menor valor fiscal y tiene servicios del tercio más alto. Conviene revisar si el valor unitario quedó atrasado.', av: 'La tierra está entre el tercio de mayor valor fiscal y los servicios, entre el tercio más bajo. Pagan sobre un valor alto con menos infraestructura.', rc: 'Con pesos base, están en el tercio de mayor riesgo, sin restar la capacidad, y en el de menor capacidad. La mayoría son rurales.' };
     const z = IDX.radio.get('501052406');
@@ -354,9 +369,9 @@
   mapa.once('style.load', () => {
     simulador();
     poner(S.vista);
-    nivel(S.nivel, S.nivel !== 'distrito');
+    nivel(S.par ? 'parcela' : S.nivel, !S.par && S.nivel !== 'distrito');
     ficha();
-    if (q.get('tresd')) tres(true);
+    if (q.get('tresd') && !S.par) tres(true);
     if (q.get('id') && IDX[S.nivel].has(q.get('id'))) elegir(q.get('id'), true);
     if (q.get('solapa')) solapa(q.get('solapa'));
     window.panelAPI = { S, pintar, escenario, nivel, mapa, elegirParcela, poner };

@@ -18,7 +18,7 @@ Visor web de 138 parcelas del B° Ometal Los Sauces y loteos vecinos (San Rafael
 
 `panel.html` lleva la idea a todo el departamento: 82.303 parcelas, agregadas por distrito, sección y radio censal, con un simulador exploratorio de riesgo, ranking de zonas críticas, filtros, 3D, análisis de equidad y metadatos. Los pesos son una elección y el resultado es un orden relativo. Las amenazas sin dato público aparecen en gris.
 
-Desde el zoom 13 se ve cada parcela (`datos/panel/parcelas.pmtiles`, generado con GDAL), con su nomenclatura decodificada, la zona, si está edificada o sin registrar, la clase de valor y los objetos territoriales que la afectan. El riesgo es el de su radio censal: no se calcula por parcela.
+Con la unidad «Parcela» se ve cada una (`datos/panel/parcelas.pmtiles`, generado con GDAL). De lejos aparecen las rurales grandes y, al acercarse, las urbanas; desde el zoom 13 están todas. Cada ficha tiene su nomenclatura decodificada, la zona, si está edificada o sin registrar, la clase de valor y los objetos territoriales que la afectan. El riesgo es el de su radio censal: no se calcula por parcela.
 
 ## Datos
 
