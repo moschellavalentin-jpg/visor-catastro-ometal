@@ -21,10 +21,15 @@
     getKey() { return this.u; }
     async getBytes(a, n, signal) {
       if (!this.todo) {
-        const r = await fetch(this.u, { headers: { Range: `bytes=${a}-${a + n - 1}` }, signal: a ? signal : undefined });
-        if (r.status === 206) return { data: await r.arrayBuffer() };
+        // no-store: Chrome falla a veces al guardar pedidos parciales cancelados
+        const r = await fetch(this.u, { headers: { Range: `bytes=${a}-${a + n - 1}` }, cache: 'no-store', signal: a ? signal : undefined });
         if (!r.ok) throw new Error(`parcelas: ${r.status}`);
-        this.todo = this.todo || r.arrayBuffer();
+        if (r.status === 206) {
+          const d = await r.arrayBuffer();
+          // el archivo empieza con «PM»: si no, la parte llegó comprimida y hay que bajarlo entero
+          if (a || new Uint16Array(d.slice(0, 2))[0] === 0x4d50) return { data: d };
+          this.todo = fetch(this.u).then((x) => x.arrayBuffer());
+        } else this.todo = this.todo || r.arrayBuffer();
       }
       return { data: (await this.todo).slice(a, a + n) };
     }
